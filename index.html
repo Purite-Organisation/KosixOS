@@ -1,386 +1,1012 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KosixOS — Operating system</title>
+  <title>KosixOS — Operating System</title>
   <style>
     :root {
-      --bg: #f6f8fa;
-      --surface: #ffffff;
-      --border: #d0d7de;
-      --text: #1f2328;
-      --muted: #59636e;
-      --primary: #0969da;
-      --primary-hover: #0550ae;
-      --header-bg: #161b22;
-      --header-text: #f0f6fc;
-      --code-bg: #eff2f5;
+      --bg: #18181b;
+      --bg-alt: #1f1f23;
+      --surface: #232328;
+      --border: #32323a;
+      --text: #e4e4e7;
+      --muted: #a1a1aa;
+      --heading: #ffffff;
+      --link: #60a5fa;
+      --link-hover: #93c5fd;
+      --accent: #3b82f6;
+      --code-bg: #27272d;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html { scroll-behavior: smooth; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      line-height: 1.6;
-      font-size: 15px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
     }
 
-    a { color: var(--primary); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-
-    /* Górny pasek w stylu Redox / GitHub */
-    .topbar {
-      background-color: var(--header-bg);
-      color: var(--header-text);
-      border-bottom: 1px solid #30363d;
-    }
-    .topbar-inner {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 0.85rem 1.5rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .logo {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #ffffff;
-      letter-spacing: -0.3px;
-    }
-    .logo span { color: #58a6ff; font-weight: 400; }
-    .nav-links { display: flex; gap: 1.5rem; font-size: 0.95rem; }
-    .nav-links a { color: #c9d1d9; }
-    .nav-links a:hover { color: #ffffff; text-decoration: none; }
-
-    /* Sekcja powitalna (Hero) */
-    .hero {
-      background-color: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 2.5rem 1.5rem;
-    }
-    .hero-inner {
-      max-width: 1080px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 2.5rem;
-      align-items: center;
-    }
-    .hero h1 {
-      font-size: 2.1rem;
-      line-height: 1.2;
-      margin-bottom: 0.9rem;
-      color: #0d1117;
-    }
-    .hero p {
-      font-size: 1.05rem;
-      color: var(--muted);
-      margin-bottom: 1.5rem;
-    }
-    .btn-group { display: flex; gap: 0.75rem; flex-wrap: wrap; }
-    .btn {
-      display: inline-block;
-      padding: 0.55rem 1.1rem;
-      border-radius: 6px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-    }
-    .btn:hover { background: #f3f4f6; text-decoration: none; }
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-    .btn-primary:hover { background: var(--primary-hover); }
-
-    /* Miejsce na zrzut ekranu systemu */
-    .screenshot-frame {
-      background: #1c2128;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-    }
-    .window-bar {
-      background: #2d333b;
-      padding: 0.4rem 0.75rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: monospace;
-      font-size: 0.75rem;
-      color: #adbac7;
-      border-bottom: 1px solid #444c56;
-    }
-    .window-dots { display: flex; gap: 5px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: #545d68; }
-    .screenshot-body {
-      padding: 1rem;
-      font-family: "JetBrains Mono", Consolas, monospace;
-      font-size: 0.8rem;
-      color: #adbac7;
-      min-height: 210px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .screenshot-body .ok { color: #57ab5a; }
-    .screenshot-body .info { color: #539bf5; }
-    .screenshot-note {
-      font-family: sans-serif;
-      font-size: 0.75rem;
-      color: #768390;
-      text-align: right;
-      border-top: 1px dashed #373e47;
-      padding-top: 0.5rem;
-    }
-
-    /* Główny układ dwukolumnowy (jak Minix / Redox) */
-    .container {
-      max-width: 1080px;
-      margin: 2rem auto;
-      padding: 0 1.5rem;
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 2rem;
-    }
-
-    .box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 1.5rem;
-      margin-bottom: 1.5rem;
-    }
-    .box h2 {
-      font-size: 1.25rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.5rem;
-      margin-bottom: 1rem;
-      color: #0d1117;
-    }
-    .box h3 {
-      font-size: 1rem;
-      margin: 1.1rem 0 0.35rem;
-      color: #0d1117;
-    }
-    .box p { margin-bottom: 0.85rem; }
-    .box ul { padding-left: 1.25rem; margin-bottom: 0.85rem; }
-    .box li { margin-bottom: 0.4rem; }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
 
     code {
-      font-family: "JetBrains Mono", Consolas, monospace;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
       background: var(--code-bg);
-      padding: 0.15rem 0.35rem;
+      padding: 0.15rem 0.4rem;
       border-radius: 4px;
-      font-size: 0.85em;
+      font-size: 0.88em;
+      color: #f4f4f5;
     }
 
-    /* Pasek boczny (Sidebar) */
-    .sidebar .box { padding: 1.25rem; }
-    .sidebar h2 { font-size: 1.05rem; }
-    .meta-list { list-style: none; padding: 0; font-size: 0.9rem; }
-    .meta-list li {
-      display: flex;
-      justify-content: space-between;
-      padding: 0.45rem 0;
-      border-bottom: 1px solid #eaeef2;
+    /* Navigation */
+    header.navbar {
+      background-color: #121215;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
-    .meta-list li:last-child { border-bottom: none; }
-    .meta-label { color: var(--muted); }
-    .meta-val { font-weight: 600; }
-
-    .news-item { margin-bottom: 0.9rem; padding-bottom: 0.9rem; border-bottom: 1px solid #eaeef2; }
-    .news-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-    .news-date { font-size: 0.78rem; color: var(--muted); display: block; }
-    .news-title { font-weight: 600; font-size: 0.92rem; }
-
-    /* Stopka */
-    footer {
-      max-width: 1080px;
-      margin: 2rem auto 3rem;
-      padding: 1.5rem 1.5rem 0;
-      border-top: 1px solid var(--border);
+    .nav-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
       display: flex;
+      align-items: center;
       justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--heading);
+      letter-spacing: -0.2px;
+    }
+    .brand span {
+      color: var(--link);
+      font-weight: 500;
+    }
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+      flex-wrap: wrap;
+    }
+    .nav-links {
+      display: flex;
+      gap: 1.2rem;
+      font-size: 0.92rem;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: #d4d4d8;
+    }
+    .nav-links a:hover {
+      color: var(--heading);
+      text-decoration: none;
+    }
+    .lang-select {
+      background: var(--surface);
+      color: var(--heading);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.3rem 0.55rem;
       font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Hero */
+    section.hero {
+      padding: 3.25rem 1.5rem 2.75rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .hero-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+    .hero-meta {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+    .hero h1 {
+      font-size: 2.5rem;
+      line-height: 1.15;
+      color: var(--heading);
+      margin-bottom: 1rem;
+    }
+    .hero-lead {
+      font-size: 1.08rem;
+      color: var(--text);
+      max-width: 78ch;
+      margin-bottom: 1rem;
+    }
+    .hero-sub {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 78ch;
+      margin-bottom: 1.75rem;
+    }
+    .btn-row {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.6rem 1.2rem;
+      border-radius: 5px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--heading);
+    }
+    .btn:hover {
+      background: #2c2c33;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    /* Main Content + Sidebar */
+    main.content-grid {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+      display: grid;
+      grid-template-columns: 1.85fr 0.95fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    .doc-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.75rem;
+      margin-bottom: 1.75rem;
+    }
+    .doc-box h2 {
+      font-size: 1.5rem;
+      color: var(--heading);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-box p {
+      margin-bottom: 0.95rem;
+      color: var(--text);
+    }
+    .doc-box p:last-child {
+      margin-bottom: 0;
+    }
+    .doc-box ul {
+      padding-left: 1.25rem;
+      margin-top: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .doc-box li {
+      margin-bottom: 0.55rem;
+    }
+
+    /* Sidebar */
+    aside.sidebar .doc-box {
+      padding: 1.35rem;
+    }
+    aside.sidebar h2 {
+      font-size: 1.15rem;
+    }
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .spec-table td {
+      padding: 0.6rem 0.2rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .spec-table tr:last-child td {
+      border-bottom: none;
+    }
+    .spec-table td:first-child {
+      color: var(--muted);
+      width: 38%;
+    }
+    .spec-table td:last-child {
+      color: var(--heading);
+      font-weight: 500;
+    }
+
+    .no-ai-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1.75rem;
+      display: flex;
+      gap: 0.95rem;
+      align-items: center;
+    }
+    .no-ai-card svg {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+    }
+    .no-ai-card strong {
+      display: block;
+      color: var(--heading);
+      font-size: 0.95rem;
+      margin-bottom: 0.2rem;
+    }
+    .no-ai-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.4;
+    }
+
+    /* Team Section (Redox-style alternating text blocks, no images) */
+    section.team-band {
+      background: var(--bg-alt);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 3rem 1.5rem;
+    }
+    .team-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+    .team-header {
+      margin-bottom: 1.75rem;
+    }
+    .team-header h2 {
+      font-size: 1.75rem;
+      color: var(--heading);
+      margin-bottom: 0.35rem;
+    }
+    .team-header p {
       color: var(--muted);
     }
 
-    @media (max-width: 780px) {
-      .hero-inner, .container { grid-template-columns: 1fr; }
+    .team-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.6rem 1.85rem;
+      margin-bottom: 1.25rem;
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    .team-row.alt {
+      grid-template-columns: 0.65fr 1.35fr;
+    }
+    .team-row.alt .team-side {
+      order: -1;
+    }
+
+    .team-role {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--link);
+      margin-bottom: 0.3rem;
+      display: block;
+    }
+    .team-main h3 {
+      font-size: 1.3rem;
+      color: var(--heading);
+      margin-bottom: 0.6rem;
+    }
+    .team-main p {
+      color: var(--text);
+      margin-bottom: 0.7rem;
+      font-size: 0.96rem;
+    }
+    .team-main p:last-child {
+      margin-bottom: 0;
+    }
+
+    .team-side {
+      border-left: 1px solid var(--border);
+      padding-left: 1.5rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .team-row.alt .team-side {
+      border-left: none;
+      padding-left: 0;
+      border-right: 1px solid var(--border);
+      padding-right: 1.5rem;
+    }
+    .team-side-label {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+      display: block;
+    }
+    .team-side-value {
+      color: var(--heading);
+      font-weight: 500;
+    }
+
+    /* Footer */
+    footer {
+      background: #121215;
+      padding: 1.65rem 1.5rem;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .footer-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    /* Responsive Scaling (Mobile) */
+    @media (max-width: 820px) {
+      .hero h1 { font-size: 2rem; }
+      main.content-grid,
+      .team-row,
+      .team-row.alt {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+      .team-row.alt .team-side {
+        order: 0;
+        border-right: none;
+        padding-right: 0;
+        border-top: 1px solid var(--border);
+        padding-top: 1rem;
+      }
+      .team-side {
+        border-left: none;
+        padding-left: 0;
+        border-top: 1px solid var(--border);
+        padding-top: 1rem;
+      }
     }
   </style>
 </head>
 <body>
 
-  <!-- Nawigacja -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="logo">KosixOS <span>// project</span></div>
-      <nav class="nav-links">
-        <a href="#o-systemie">O systemie</a>
-        <a href="#architektura">Architektura</a>
-        <a href="#pobieranie">Pobieranie</a>
-        <a href="#dokumentacja">Dokumentacja</a>
-        <a href="https://github.com">Kod źródłowy</a>
-      </nav>
+  <header class="navbar">
+    <div class="nav-wrap">
+      <div class="brand">KosixOS <span>// project</span></div>
+      <div class="nav-controls">
+        <nav class="nav-links">
+          <a href="#about" data-i18n="nav_about">About</a>
+          <a href="#architecture" data-i18n="nav_arch">Architecture</a>
+          <a href="#roadmap" data-i18n="nav_roadmap">Roadmap</a>
+          <a href="#team" data-i18n="nav_team">Team</a>
+          <a href="https://github.com/CTRL-F-0rg3/KosixOS" target="_blank" rel="noopener" data-i18n="nav_repo">GitHub</a>
+        </nav>
+        <select id="langSwitcher" class="lang-select" aria-label="Language">
+          <option value="en">English (EN)</option>
+          <option value="pl">Polski (PL)</option>
+          <option value="de">Deutsch (DE)</option>
+          <option value="zh">中文 (ZH)</option>
+          <option value="ja">日本語 (JA)</option>
+          <option value="ru">Русский (RU)</option>
+          <option value="uk">Українська (UK)</option>
+        </select>
+      </div>
     </div>
   </header>
 
-  <!-- Hero z miejscem na zrzut ekranu -->
   <section class="hero">
-    <div class="hero-inner">
-      <div>
-        <h1>KosixOS</h1>
-        <p>
-          KosixOS is the culmination of years of experimentation, prototypes, and architectural iterations. The project's roots date back to 2017, when it started under the name LightOS as a private research initiative by Ctrl-F-0rg3. Today, we are starting from a clean slate to build a modern, cross-platform operating system engineered for both developers and everyday users—focusing on maximum comfort for daily work, programming, and system control.
+    <div class="hero-wrap">
+      <div class="hero-meta" data-i18n="hero_meta">RESEARCH STARTED: 2017 &bull; CLEAN-SLATE KOSIXOS: 2026 &bull; LICENSE: GPLv3</div>
+      <h1>KosixOS</h1>
+      <p class="hero-lead" data-i18n="hero_lead">
+        KosixOS is an independent, multi-language microkernel operating system built completely from scratch—without relying on Linux, BSD, or pre-existing compatibility layers. Initial operating system research began in 2017, while full clean-slate development of KosixOS starts in 2026 across x86_64, ARM64, and RISC-V with BIOS and UEFI support.
+      </p>
+      <p class="hero-sub" data-i18n="hero_sub">
+        Designed around comfort for both daily work and programming, security, privacy, and lightweight engineering free from bloatware—written in Rust, C, C++, Zig, and Assembly.
+      </p>
+      <div class="btn-row">
+        <a href="#roadmap" class="btn btn-primary" data-i18n="btn_roadmap">First Goal: x86 Hardware</a>
+        <a href="#architecture" class="btn" data-i18n="btn_arch">Architecture</a>
+        <a href="#team" class="btn" data-i18n="btn_team">About Us</a>
+        <a href="https://github.com/CTRL-F-0rg3/KosixOS" target="_blank" rel="noopener" class="btn" data-i18n="btn_repo">GitHub Repository</a>
+      </div>
+    </div>
+  </section>
 
-Written in Rust, C, Zig, C++, and Assembly, KosixOS embraces lightweight engineering to free modern hardware from unnecessary bloatware while prioritizing security and user privacy.
-
-Pragmatic Microkernel Architecture:
-
-While KosixOS is fundamentally designed around a microkernel architecture with strong userspace isolation, it deliberately incorporates select critical drivers directly into kernel space. Although this breaks strict microkernel dogma, it is an intentional engineering trade-off made to eliminate Inter-Process Communication (IPC) bottlenecks and deliver bare-metal performance where latency matters most.
+  <main class="content-grid">
+    <div>
+      <article class="doc-box" id="about">
+        <h2 data-i18n="about_title">What is KosixOS?</h2>
+        <p data-i18n="about_p1">
+          KosixOS is a clean-slate operating system engineered from the ground up for both developers and everyday users. Its core philosophy focuses on maximum comfort for work and programming, security, user privacy, and lightweight technology that relieves hardware from bloatware.
         </p>
-        <div class="btn-group">
-          <a href="#pobieranie" class="btn btn-primary"> ISO (x86_64)</a>
-          <a href="#dokumentacja" class="btn">Doc</a>
-          <a href="https://github.com/CTRL-F-0rg3/KosixOS" class="btn">Repo</a>
+        <p data-i18n="about_p2">
+          Operating system research began in 2017, while the clean-slate KosixOS project itself starts in 2026—carrying forward lessons learned from earlier prototypes and experiments without inheriting legacy weight.
+        </p>
+      </article>
+
+      <article class="doc-box" id="architecture">
+        <h2 data-i18n="arch_title">Architecture &amp; Performance</h2>
+        <p data-i18n="arch_p1">
+          Officially, KosixOS is a <strong>microkernel</strong> written in <strong>Rust, C, C++, Zig, and Assembly</strong>. While everything else runs in userspace, performance-critical primitives and high-throughput subsystems remain in kernel space so IPC overhead does not hurt speed.
+        </p>
+        <ul>
+          <li data-i18n="arch_li1"><strong>In Kernel Space:</strong> Core primitives such as memory management (MM) and scheduler, along with USB, networking, and disk subsystems where performance is critical.</li>
+          <li data-i18n="arch_li2"><strong>In Userspace:</strong> All remaining system services and user-facing components.</li>
+          <li data-i18n="arch_li3"><strong>Architectures &amp; Firmware:</strong> Built for <code>x86_64</code>, <code>ARM64</code>, and <code>RISC-V</code> with support for both BIOS and UEFI boot paths.</li>
+        </ul>
+      </article>
+
+      <article class="doc-box" id="roadmap">
+        <h2 data-i18n="road_title">Roadmap &amp; Status</h2>
+        <p data-i18n="road_p1">
+          Research started in 2017, and clean-slate KosixOS development begins in 2026. Public releases and documentation are not yet published.
+        </p>
+        <ul>
+          <li data-i18n="road_li1"><strong>First Milestone:</strong> Booting and running the operating system on physical <code>x86</code> hardware with both UEFI and BIOS support.</li>
+          <li data-i18n="road_li2"><strong>No Generative AI:</strong> Developed without generative AI integration or telemetry.</li>
+        </ul>
+      </article>
+    </div>
+
+    <aside class="sidebar">
+      <div class="no-ai-card" title="No Generative AI Integration">
+        <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="2" y="2" width="40" height="40" rx="6" fill="#141418" stroke="#3f3f46" stroke-width="1.5"/>
+          <text x="22" y="27" text-anchor="middle" fill="#ffffff" font-family="monospace" font-weight="700" font-size="14">AI</text>
+          <circle cx="22" cy="22" r="16" stroke="#ef4444" stroke-width="2.5"/>
+          <line x1="10" y1="10" x2="34" y2="34" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <strong data-i18n="ai_title">No Generative AI</strong>
+          <span data-i18n="ai_desc">Built without generative AI integration or telemetry.</span>
         </div>
       </div>
 
-      <!-- Ramka pod docelowy zrzut ekranu (możesz tu wstawić <img>) -->
-      <div class="screenshot-frame">
-        <div class="window-bar">
-          <span>KosixOS — QEMU (x86_64)</span>
-          <div class="window-dots">
-            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-          </div>
+      <div class="doc-box">
+        <h2 data-i18n="specs_title">Specifications</h2>
+        <table class="spec-table">
+          <tr>
+            <td data-i18n="sp_arch">Architectures</td>
+            <td>x86_64, ARM64, RISC-V</td>
+          </tr>
+          <tr>
+            <td data-i18n="sp_kernel">Kernel</td>
+            <td data-i18n="sp_kernel_val">Microkernel (MM, scheduler, USB, network, and disks in kernel space; rest in userspace)</td>
+          </tr>
+          <tr>
+            <td data-i18n="sp_boot">Firmware</td>
+            <td data-i18n="sp_boot_val">BIOS &amp; UEFI</td>
+          </tr>
+          <tr>
+            <td data-i18n="sp_langs">Languages</td>
+            <td>Rust, C, C++, Zig, Assembly</td>
+          </tr>
+          <tr>
+            <td data-i18n="sp_time">Timeline</td>
+            <td data-i18n="sp_time_val">2017 research &bull; 2026 clean-slate start</td>
+          </tr>
+          <tr>
+            <td data-i18n="sp_lic">License</td>
+            <td>GPLv3</td>
+          </tr>
+        </table>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Team Section: Alternating left/right emphasis on desktop, stacked on mobile, zero images -->
+  <section class="team-band" id="team">
+    <div class="team-wrap">
+      <div class="team-header">
+        <h2 data-i18n="team_title">About Us</h2>
+        <p data-i18n="team_sub">The people behind KosixOS—their background, roles, and approach.</p>
+      </div>
+
+      <!-- 1. Kacper Kosiński (Main info left, summary side right) -->
+      <div class="team-row">
+        <div class="team-main">
+          <span class="team-role" data-i18n="m1_role">Low-Level Systems Programmer &bull; Hardware &amp; OS Architecture</span>
+          <h3>Kacper Kosiński (CTRL-F-0rg3)</h3>
+          <p data-i18n="m1_p1">
+            First encountered writing his own operating systems in 2017 when starting OS research, and got drawn in deeply enough to keep developing it ever since. Creator of the <em>separable tripartition</em> concept—an idea currently inactive on which he built <em>TrangorgeOS</em>, with roots in the private <em>SinusOS</em>, presented more broadly in <em>CosinusOS</em>, and officially named in <em>TrangorgeOS</em>.
+          </p>
+          <p data-i18n="m1_p2">
+            A hardware-focused programmer who loves sitting down and experimenting with hardware—building electrical circuits as well as Verilog hardware projects to test before silicon tape-out. Values individual work without shortcuts, deep and advanced system and implementation architecture, and testing ideas in temporary side projects to filter out what works well. Works on Arch Linux and Linux From Scratch (LFS) and values code openness.
+          </p>
         </div>
-        <div class="screenshot-body">
-          <div>
-            <div><span class="info">kosix@baremetal</span>:~$ uname -a</div>
-            <div>KosixOS 0.0.-dev x86_64, risc-v64, arm64 Microkernel</div>
-            <br>
-            <div><span class="ok">[OK]</span> PMM / VMM initialized (2048 MB)</div>
-            <div><span class="ok">[OK]</span> IPC capability router active</div>
-            <div><span class="ok">[OK]</span> Userspace drivers: vfsd, pcid, fbcon</div>
-          </div>
-          <div class="screenshot-note">
-            Miejsce na docelowy zrzut ekranu z pulpitu / terminala KosixOS
-          </div>
+        <div class="team-side">
+          <span class="team-side-label" data-i18n="m1_side_lbl">Focus &amp; Daily Stack</span>
+          <span class="team-side-value" data-i18n="m1_side_val">Low-level OS, circuits &amp; Verilog, Arch Linux, LFS, GPLv3</span>
+        </div>
+      </div>
+
+      <!-- 2. Bunkerforge (Summary side left, main info right) -->
+      <div class="team-row alt">
+        <div class="team-main">
+          <span class="team-role" data-i18n="m2_role">Co-Creator &bull; Ideas, Ergonomics &amp; Maintenance</span>
+          <h3>Bunkerforge</h3>
+          <p data-i18n="m2_p1">
+            Second co-creator responsible for ideas and ergonomics in the operating system and other projects, mainly fulfilling maintenance duties.
+          </p>
+          <p data-i18n="m2_p2">
+            Always attached to the project and its development, characterized by perfectionism.
+          </p>
+        </div>
+        <div class="team-side">
+          <span class="team-side-label" data-i18n="m2_side_lbl">Role &amp; Trait</span>
+          <span class="team-side-value" data-i18n="m2_side_val">Ideas, ergonomics, maintenance &amp; perfectionism</span>
+        </div>
+      </div>
+
+      <!-- 3. Maksenix (Main info left, summary side right) -->
+      <div class="team-row">
+        <div class="team-main">
+          <span class="team-role" data-i18n="m3_role">Originator of Ideas &bull; Retro &amp; Classic Technology</span>
+          <h3>Maksenix</h3>
+          <p data-i18n="m3_p1">
+            Originator of ideas and someone attached to retro hardware and that older, more interesting world of technology.
+          </p>
+        </div>
+        <div class="team-side">
+          <span class="team-side-label" data-i18n="m3_side_lbl">Focus</span>
+          <span class="team-side-value" data-i18n="m3_side_val">Retro hardware &amp; classic computing era</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Treść główna + Sidebar -->
-  <main class="container">
-    
-    <!-- Lewa kolumna -->
-    <div>
-      <article class="box" id="o-systemie">
-        <h2>about KosixOS?</h2>
-        <p>
-  <strong>KosixOS</strong> is an operating system built entirely from scratch—without relying on the Linux kernel, 
-  BSD, or pre-existing compatibility layers. Inspired by the architectural principles of <strong>Minix 3</strong> 
-  and <strong>Redox OS</strong>, the core philosophy of the project is to isolate system components such as filesystems, 
-  network stacks, and non-critical device drivers outside the kernel space, while pragmatically keeping latency-critical 
-  core drivers inside the kernel to eliminate IPC overhead.
-</p>
-<ul>
-  <li>
-    <strong>Pragmatic Microkernel (Ring 0):</strong> manages physical and virtual memory (PMM/VMM), 
-    preemptive SMP thread scheduling, hardware interrupts, and capability-based Inter-Process Communication (IPC), 
-    while integrating essential core drivers directly in kernel space for maximum throughput.
-  </li>
-  <li>
-    <strong>Isolated Userspace Servers:</strong> filesystems, networking, and peripheral drivers run as unprivileged 
-    userspace processes—meaning a driver crash will never bring down the entire system and can be safely restarted on the fly.
-  </li>
-  <li>
-    <strong>Custom System Stack:</strong> features a bespoke multi-stage bootloader with both Legacy BIOS and UEFI support, 
-    a native filesystem designed for reliability, and a lightweight custom window compositor built for low latency and zero bloat.
-  </li>
-  <li>
-    <strong>Multi-Architecture & Multi-Language Design:</strong> engineered natively across <code>x86_64</code>, 
-    <code>ARM64</code>, and <code>RISC-V</code> using Rust, C, Zig, C++, and Assembly—selecting the right language 
-    for each layer of the hardware-software boundary.
-  </li>
-</ul>
-      </article>
-
-      <article class="box" id="architecture">
-        <h2>Technical Design &amp; Architecture</h2>
-        <p>
-          <strong>KosixOS</strong> is structured into modular components written in Rust, C, Zig, C++,
-          and Assembly, allowing each layer of the system to use the language best suited to its
-          execution model and hardware constraints.
-        </p>
-        <ul>
-          <li>
-            <strong>Multi-Architecture Targets:</strong> designed for <code>x86_64</code>,
-            <code>ARM64</code>, and <code>RISC-V</code> with support for both Legacy BIOS and UEFI
-            boot paths.
-          </li>
-          <li>
-            <strong>Pragmatic Microkernel Balance:</strong> isolates non-critical services and drivers in
-            userspace while keeping selected latency-critical core drivers in kernel space to reduce
-            IPC overhead.
-          </li>
-          <li>
-            <strong>Comfort, Security &amp; Privacy:</strong> built from a clean slate—evolving from
-            experimental prototypes started in 2017 under the name <em>LightOS</em> by
-            <strong>Ctrl-F-0rg3</strong>—to avoid bloatware and provide a responsive environment for
-            developers and everyday users alike.
-          </li>
-        </ul>
-      </article>
-
-      <article class="box" id="downloads">
-        <h2>Downloads &amp; Builds</h2>
-        <p>
-          <strong>KosixOS</strong> is in active development from a clean slate, so official bootable
-          images and release artifacts are not published yet.
-        </p>
-        <ul>
-          <li><strong>Status:</strong> Early development / architecture &amp; subsystem bring-up</li>
-          <li><strong>Target Platforms:</strong> <code>x86_64</code>, <code>ARM64</code>, and <code>RISC-V</code> (BIOS &amp; UEFI)</li>
-          <li><strong>Source &amp; Updates:</strong> Follow the repository and project notes as milestones stabilize</li>
-        </ul>
-      </article>
-    </div>
-    </div>
-
-    <!-- Prawa kolumna (Sidebar) -->
-    <aside class="sidebar">
-      <div class="box">
-        <h2>About project information</h2>
-        <ul class="meta-list">
-          <li><span class="meta-label">Architekture</span><span class="meta-val">x86_64, riscv64, arm64</span></li>
-          <li><span class="meta-label">kernel</span><span class="meta-val">Microkernel</span></li>
-          <li><span class="meta-label">Bootloader</span><span class="meta-val">UEFI / Legacy BIOS / open sbi</span></li>
-          <li><span class="meta-label">lang</span><span class="meta-val">Rust, C,  Zig, ASM</span></li>
-          <li><span class="meta-label">Licence</span><span class="meta-val">gplv3</span></li>
-        </ul>
-      </div>
-
-     
-    </aside>
-
-  </main>
-
   <footer>
-    <span>© 2026 KosixOS Project.</span>
-    <span></span>
+    <div class="footer-wrap">
+      <span>&copy; 2026 KosixOS &mdash; GPLv3</span>
+      <span data-i18n="footer_right">Plain HTML, CSS &amp; JS &bull; No generative AI</span>
+    </div>
   </footer>
 
+  <script>
+    const i18n = {
+      en: {
+        nav_about: "About",
+        nav_arch: "Architecture",
+        nav_roadmap: "Roadmap",
+        nav_team: "Team",
+        nav_repo: "GitHub",
+        hero_meta: "RESEARCH STARTED: 2017 • CLEAN-SLATE KOSIXOS: 2026 • LICENSE: GPLv3",
+        hero_lead: "KosixOS is an independent, multi-language microkernel operating system built completely from scratch—without relying on Linux, BSD, or pre-existing compatibility layers. Initial operating system research began in 2017, while full clean-slate development of KosixOS starts in 2026 across x86_64, ARM64, and RISC-V with BIOS and UEFI support.",
+        hero_sub: "Designed around comfort for both daily work and programming, security, privacy, and lightweight engineering free from bloatware—written in Rust, C, C++, Zig, and Assembly.",
+        btn_roadmap: "First Goal: x86 Hardware",
+        btn_arch: "Architecture",
+        btn_team: "About Us",
+        btn_repo: "GitHub Repository",
+        about_title: "What is KosixOS?",
+        about_p1: "KosixOS is a clean-slate operating system engineered from the ground up for both developers and everyday users. Its core philosophy focuses on maximum comfort for work and programming, security, user privacy, and lightweight technology that relieves hardware from bloatware.",
+        about_p2: "Operating system research began in 2017, while the clean-slate KosixOS project itself starts in 2026—carrying forward lessons learned from earlier prototypes and experiments without inheriting legacy weight.",
+        arch_title: "Architecture & Performance",
+        arch_p1: "Officially, KosixOS is a <strong>microkernel</strong> written in <strong>Rust, C, C++, Zig, and Assembly</strong>. While everything else runs in userspace, performance-critical primitives and high-throughput subsystems remain in kernel space so IPC overhead does not hurt speed.",
+        arch_li1: "<strong>In Kernel Space:</strong> Core primitives such as memory management (MM) and scheduler, along with USB, networking, and disk subsystems where performance is critical.",
+        arch_li2: "<strong>In Userspace:</strong> All remaining system services and user-facing components.",
+        arch_li3: "<strong>Architectures & Firmware:</strong> Built for <code>x86_64</code>, <code>ARM64</code>, and <code>RISC-V</code> with support for both BIOS and UEFI boot paths.",
+        road_title: "Roadmap & Status",
+        road_p1: "Research started in 2017, and clean-slate KosixOS development begins in 2026. Public releases and documentation are not yet published.",
+        road_li1: "<strong>First Milestone:</strong> Booting and running the operating system on physical <code>x86</code> hardware with both UEFI and BIOS support.",
+        road_li2: "<strong>No Generative AI:</strong> Developed without generative AI integration or telemetry.",
+        ai_title: "No Generative AI",
+        ai_desc: "Built without generative AI integration or telemetry.",
+        specs_title: "Specifications",
+        sp_arch: "Architectures",
+        sp_kernel: "Kernel",
+        sp_kernel_val: "Microkernel (MM, scheduler, USB, network, and disks in kernel space; rest in userspace)",
+        sp_boot: "Firmware",
+        sp_boot_val: "BIOS & UEFI",
+        sp_langs: "Languages",
+        sp_time: "Timeline",
+        sp_time_val: "2017 research • 2026 clean-slate start",
+        sp_lic: "License",
+        team_title: "About Us",
+        team_sub: "The people behind KosixOS—their background, roles, and approach.",
+        m1_role: "Low-Level Systems Programmer • Hardware & OS Architecture",
+        m1_p1: "First encountered writing his own operating systems in 2017 when starting OS research, and got drawn in deeply enough to keep developing it ever since. Creator of the <em>separable tripartition</em> concept—an idea currently inactive on which he built <em>TrangorgeOS</em>, with roots in the private <em>SinusOS</em>, presented more broadly in <em>CosinusOS</em>, and officially named in <em>TrangorgeOS</em>.",
+        m1_p2: "A hardware-focused programmer who loves sitting down and experimenting with hardware—building electrical circuits as well as Verilog hardware projects to test before silicon tape-out. Values individual work without shortcuts, deep and advanced system and implementation architecture, and testing ideas in temporary side projects to filter out what works well. Works on Arch Linux and Linux From Scratch (LFS) and values code openness.",
+        m1_side_lbl: "Focus & Daily Stack",
+        m1_side_val: "Low-level OS, circuits & Verilog, Arch Linux, LFS, GPLv3",
+        m2_role: "Co-Creator • Ideas, Ergonomics & Maintenance",
+        m2_p1: "Second co-creator responsible for ideas and ergonomics in the operating system and other projects, mainly fulfilling maintenance duties.",
+        m2_p2: "Always attached to the project and its development, characterized by perfectionism.",
+        m2_side_lbl: "Role & Trait",
+        m2_side_val: "Ideas, ergonomics, maintenance & perfectionism",
+        m3_role: "Originator of Ideas • Retro & Classic Technology",
+        m3_p1: "Originator of ideas and someone attached to retro hardware and that older, more interesting world of technology.",
+        m3_side_lbl: "Focus",
+        m3_side_val: "Retro hardware & classic computing era",
+        footer_right: "Plain HTML, CSS & JS • No generative AI"
+      },
+      pl: {
+        nav_about: "O systemie",
+        nav_arch: "Architektura",
+        nav_roadmap: "Roadmapa",
+        nav_team: "Zespół",
+        nav_repo: "GitHub",
+        hero_meta: "BADANIA OD 2017 • START OD CZYSTEJ KARTY: 2026 • LICENCJA: GPLv3",
+        hero_lead: "KosixOS to niezależny, wielojęzyczny system operacyjny z mikrojądrem budowany całkowicie od zera — bez Linuksa, BSD ani gotowych warstw kompatybilności. Badania nad własnymi systemami operacyjnymi rozpoczęły się w 2017 roku, a start od czystej karty i rozpoczęcie pełnego KosixOS przypada na 2026 rok na architekturach x86_64, ARM64 i RISC-V ze wsparciem dla BIOS i UEFI.",
+        hero_sub: "Ideologia nastawiona na wsparcie pracy, programistów i zwykłych użytkowników, maksymalny komfort użytkowania, pracy i programowania, bezpieczeństwo, prywatność oraz lekką technologię odciążającą sprzęt przed bloatware — pisany w Rust, C, C++, Zig oraz Assembly.",
+        btn_roadmap: "Pierwszy cel: sprzęt x86",
+        btn_arch: "Architektura",
+        btn_team: "O nas",
+        btn_repo: "Repozytorium GitHub",
+        about_title: "Czym jest KosixOS?",
+        about_p1: "KosixOS to projekt rozwijany od czystej karty w 2026 roku z myślą o programistach oraz zwykłych użytkownikach. Głównym założeniem jest zapewnienie jak najlepszego komfortu użytkowania, pracy oraz programowania, przy zachowaniu bezpieczeństwa, prywatności i lekkości bez bloatware.",
+        about_p2: "Pierwsze badania nad systemami operacyjnymi rozpoczęły się w 2017 roku, natomiast w 2026 roku zaczynamy od czystej karty budowę pełnego systemu operacyjnego.",
+        arch_title: "Architektura i wydajność",
+        arch_p1: "Oficjalnie jest to <strong>mikrojądro</strong> pisane w <strong>Rust, C, C++, Zig oraz Assembly</strong>. Reszta działa w userspace, ale kluczowe pod względem wydajności rzeczy — takie jak pamięć (MM), scheduler, USB, sieć i dyski — znajdują się w jądrze, żeby nie tracić na narzucie IPC.",
+        arch_li1: "<strong>W jądrze:</strong> prymitywy takie jak zarządzanie pamięcią (MM) i scheduler oraz USB, sieć i dyski, gdzie kluczowa jest wydajność.",
+        arch_li2: "<strong>W userspace:</strong> cała reszta usług i komponentów.",
+        arch_li3: "<strong>Architektury i rozruch:</strong> <code>x86_64</code>, <code>ARM64</code> oraz <code>RISC-V</code> ze wsparciem dla BIOS i UEFI.",
+        road_title: "Roadmapa i obecny stan",
+        road_p1: "W 2017 roku rozpoczęły się badania, a w 2026 roku startuje od czystej karty pełny system operacyjny KosixOS. Wydania i dokumentacja nie są jeszcze opublikowane.",
+        road_li1: "<strong>Pierwsze co:</strong> uruchomienie systemu na <code>x86</code> (UEFI i BIOS) na fizycznym sprzęcie.",
+        road_li2: "<strong>Bez generatywnego AI:</strong> wspieramy integrację bez generatywnej sztucznej inteligencji w systemie operacyjnym oraz brak telemetrii.",
+        ai_title: "Bez generatywnego AI",
+        ai_desc: "Wsparcie dla systemu bez generatywnej sztucznej inteligencji i telemetrii.",
+        specs_title: "Specyfikacja",
+        sp_arch: "Architektury",
+        sp_kernel: "Jądro",
+        sp_kernel_val: "Mikrojądro (MM, scheduler, USB, sieć i dyski w jądrze; reszta w userspace)",
+        sp_boot: "Rozruch",
+        sp_boot_val: "BIOS i UEFI",
+        sp_langs: "Języki",
+        sp_time: "Oś czasu",
+        sp_time_val: "Badania 2017 • Czysta karta KosixOS 2026",
+        sp_lic: "Licencja",
+        team_title: "O nas",
+        team_sub: "Zespół stojący za KosixOS — doświadczenie, role i podejście do projektu.",
+        m1_role: "Programista niskopoziomowy • Sprzęt i architektura",
+        m1_p1: "Pierwsze zetknięcie z pisaniem własnych systemów operacyjnych miał w 2017 roku, gdy rozpoczął badania i na tyle się wciągnął, że dalej to rozwijał. Twórca koncepcji <em>trójpodziału rozdzielnego</em> — idei w tym momencie martwej, na której budował Trangorge, a swoje początki miała w prywatnym systemie Sinus OS, została bardziej przedstawiona na Cosinus OS, a dopiero Trangorge OS oficjalnie ją nazwał.",
+        m1_p2: "Programista, który uwielbia sprzęt i zawsze lubi posiedzieć oraz spróbować ze sprzętem — dlatego konstruuje najróżniejsze układy elektryczne oraz projekty na Verilog (abstrakcja sprzętowa do testowania zanim w ogóle zleci się krzem). Ceni indywidualną pracę bez dróg na skróty, najbardziej ceni głęboką, zaawansowaną i ciekawą architekturę systemową oraz implementacyjną kodu. Wiele eksperymentował i dalej często eksperymentuje na pobocznych, chwilowych projektach, by zobaczyć, czy coś się fajnie spisze, i odsiewa tam pomysły. Pracuje na Arch Linux oraz Linux From Scratch i ceni otwartość kodu.",
+        m1_side_lbl: "Podejście i środowisko",
+        m1_side_val: "Systemy niskopoziomowe, układy i Verilog, Arch Linux, LFS, GPLv3",
+        m2_role: "Współtwórca • Pomysły, ergonomia i utrzymanie",
+        m2_p1: "Drugi z twórców odpowiada za pomysły i ergonomię w systemie operacyjnym oraz innych projektach, głównie pełniąc funkcje utrzymaniowe.",
+        m2_p2: "Zawsze przywiązany do projektu i jego rozwijania, charakteryzuje się perfekcjonizmem.",
+        m2_side_lbl: "Zakres i cecha",
+        m2_side_val: "Pomysły, ergonomia, utrzymanie i perfekcjonizm",
+        m3_role: "Pomysłodawca • Retro i dawna technologia",
+        m3_p1: "Pomysłodawca oraz osoba przywiązana do retro sprzętu i tego starego, ciekawszego świata technologii.",
+        m3_side_lbl: "Obszar",
+        m3_side_val: "Retro sprzęt i dawny świat technologii",
+        footer_right: "Czysty HTML, CSS i JS • Bez generatywnego AI"
+      },
+      de: {
+        nav_about: "Über",
+        nav_arch: "Architektur",
+        nav_roadmap: "Roadmap",
+        nav_team: "Team",
+        nav_repo: "GitHub",
+        hero_meta: "FORSCHUNG AB 2017 • NEUSTART KOSIXOS: 2026 • LIZENZ: GPLv3",
+        hero_lead: "KosixOS ist ein unabhängiges, mehrsprachiges Mikrokernel-Betriebssystem von Grund auf – ohne Linux, BSD oder bestehende Kompatibilitätsschichten. Erste OS-Forschungen begannen 2017, während der Neustart auf einem leeren Blatt für das vollständige KosixOS 2026 auf x86_64, ARM64 und RISC-V mit BIOS und UEFI beginnt.",
+        hero_sub: "Ausgelegt auf Komfort für Arbeit und Programmierung, Sicherheit, Datenschutz und leichte Technologie gegen Bloatware – geschrieben in Rust, C, C++, Zig und Assembly.",
+        btn_roadmap: "Erstes Ziel: x86-Hardware",
+        btn_arch: "Architektur",
+        btn_team: "Über uns",
+        btn_repo: "GitHub-Repository",
+        about_title: "Was ist KosixOS?",
+        about_p1: "KosixOS ist ein 2026 auf einem leeren Blatt gestartetes Betriebssystem für Entwickler und normale Nutzer – mit Fokus auf Komfort bei Arbeit und Programmierung, Sicherheit, Datenschutz und Verzicht auf Bloatware.",
+        about_p2: "Die Forschung zu eigenen Betriebssystemen begann 2017, während 2026 der Neustart auf einem leeren Blatt für das vollständige System beginnt.",
+        arch_title: "Architektur & Leistung",
+        arch_p1: "Offiziell ein <strong>Mikrokernel</strong> in <strong>Rust, C, C++, Zig und Assembly</strong>. Der Rest läuft im Userspace, während zeit- und durchsatzkritische Dinge wie Speicher (MM), Scheduler, USB, Netzwerk und Laufwerke im Kernel bleiben, um IPC-Kosten zu vermeiden.",
+        arch_li1: "<strong>Im Kernel:</strong> Speicherverwaltung (MM) und Scheduler sowie USB, Netzwerk und Laufwerke.",
+        arch_li2: "<strong>Im Userspace:</strong> Alle übrigen Dienste und Komponenten.",
+        arch_li3: "<strong>Architekturen & Firmware:</strong> <code>x86_64</code>, <code>ARM64</code> und <code>RISC-V</code> mit BIOS- und UEFI-Unterstützung.",
+        road_title: "Roadmap & Status",
+        road_p1: "2017 begannen die Forschungen, 2026 startet das vollständige KosixOS auf einem leeren Blatt. Releases und Dokumentation gibt es noch nicht.",
+        road_li1: "<strong>Erster Schritt:</strong> Start des Systems auf physischer <code>x86</code>-Hardware (UEFI und BIOS).",
+        road_li2: "<strong>Keine generative KI:</strong> Entwicklung ohne generative KI-Integration im Betriebssystem und ohne Telemetrie.",
+        ai_title: "Keine generative KI",
+        ai_desc: "Ohne generative KI-Integration im Betriebssystem und ohne Telemetrie.",
+        specs_title: "Spezifikationen",
+        sp_arch: "Architekturen",
+        sp_kernel: "Kernel",
+        sp_kernel_val: "Mikrokernel (MM, Scheduler, USB, Netzwerk und Laufwerke im Kernel; Rest im Userspace)",
+        sp_boot: "Firmware",
+        sp_boot_val: "BIOS & UEFI",
+        sp_langs: "Sprachen",
+        sp_time: "Zeitraum",
+        sp_time_val: "Forschung 2017 • Neustart KosixOS 2026",
+        sp_lic: "Lizenz",
+        team_title: "Über uns",
+        team_sub: "Das Team hinter KosixOS – Hintergrund, Aufgaben und Arbeitsweise.",
+        m1_role: "Low-Level-Systemprogrammierer • Hardware & Architektur",
+        m1_p1: "Kam 2017 bei Beginn der OS-Forschung erstmals mit eigenen Betriebssystemen in Kontakt und blieb dabei. Schöpfer der Idee der <em>trennbaren Dreiteilung</em> – derzeit inaktiv, Basis für Trangorge, mit Anfängen im privaten Sinus OS, stärker gezeigt in Cosinus OS und offiziell benannt in Trangorge OS.",
+        m1_p2: "Liebt Hardware und Experimente damit – baut Schaltungen sowie Verilog-Projekte zum Testen vor dem Silizium. Schätzt Einzelarbeit ohne Abkürzungen, tiefe System- und Implementierungsarchitektur sowie das Testen von Ideen in temporären Nebenprojekten. Arbeitet auf Arch Linux und Linux From Scratch und schätzt offenen Code.",
+        m1_side_lbl: "Ansatz & Umgebung",
+        m1_side_val: "Low-Level-OS, Schaltungen & Verilog, Arch Linux, LFS, GPLv3",
+        m2_role: "Mitentwickler • Ideen, Ergonomie & Wartung",
+        m2_p1: "Zweiter Mitentwickler zuständig für Ideen und Ergonomie im Betriebssystem und anderen Projekten, vor allem mit Wartungsaufgaben.",
+        m2_p2: "Immer dem Projekt und seiner Entwicklung verbunden, geprägt durch Perfektionismus.",
+        m2_side_lbl: "Aufgabe & Merkmal",
+        m2_side_val: "Ideen, Ergonomie, Wartung & Perfektionismus",
+        m3_role: "Ideengeber • Retro & klassische Technik",
+        m3_p1: "Ideengeber und verbunden mit Retro-Hardware sowie dieser älteren, interessanteren Technikwelt.",
+        m3_side_lbl: "Schwerpunkt",
+        m3_side_val: "Retro-Hardware & klassische Technik",
+        footer_right: "Reines HTML, CSS & JS • Keine generative KI"
+      },
+      zh: {
+        nav_about: "关于",
+        nav_arch: "架构",
+        nav_roadmap: "路线图",
+        nav_team: "团队",
+        nav_repo: "GitHub",
+        hero_meta: "2017 年开始研究 • 2026 年白手起家启动 KosixOS • 许可证：GPLv3",
+        hero_lead: "KosixOS 是一款完全从零构建的独立多语言微内核操作系统，不依赖 Linux、BSD 或现有兼容层。操作系统研究始于 2017 年，而完整 KosixOS 从白纸开始的正式启动在 2026 年，支持 x86_64、ARM64 和 RISC-V 以及 BIOS 与 UEFI。",
+        hero_sub: "面向日常工作、编程与普通用户的使用体验，注重安全、隐私以及摆脱臃肿软件的轻量技术——采用 Rust、C、C++、Zig 和汇编编写。",
+        btn_roadmap: "首要目标：x86 硬件",
+        btn_arch: "架构",
+        btn_team: "关于我们",
+        btn_repo: "GitHub 仓库",
+        about_title: "什么是 KosixOS？",
+        about_p1: "KosixOS 是 2026 年白手起家打造的操作系统，面向开发者和普通用户，致力于提供更好的工作与编程舒适度、安全性、隐私性以及减轻硬件臃肿负担的轻量技术。",
+        about_p2: "2017 年开始了操作系统研究，2026 年则以白纸状态启动完整操作系统的构建。",
+        arch_title: "微内核与性能",
+        arch_p1: "官方定位为使用 <strong>Rust、C、C++、Zig 和汇编</strong>编写的<strong>微内核</strong>。其余部分在用户空间运行，但对性能至关重要的内存（MM）、调度器以及 USB、网络和磁盘留在内核中，以避免 IPC 开销。",
+        arch_li1: "<strong>内核空间：</strong>内存管理（MM）、调度器，以及讲究性能的 USB、网络和磁盘。",
+        arch_li2: "<strong>用户空间：</strong>其余所有服务和组件。",
+        arch_li3: "<strong>架构与引导：</strong>支持 <code>x86_64</code>、<code>ARM64</code> 和 <code>RISC-V</code>，兼容 BIOS 与 UEFI。",
+        road_title: "路线图与现状",
+        road_p1: "2017 年开始研究，2026 年从白纸开始完整 KosixOS，目前尚无发布版本和文档。",
+        road_li1: "<strong>第一步：</strong>在物理 <code>x86</code> 硬件上通过 UEFI 和 BIOS 启动并运行系统。",
+        road_li2: "<strong>无生成式 AI：</strong>操作系统中不支持生成式人工智能集成，也没有遥测。",
+        ai_title: "无生成式 AI",
+        ai_desc: "操作系统不含生成式人工智能集成与遥测。",
+        specs_title: "项目规格",
+        sp_arch: "处理器架构",
+        sp_kernel: "内核",
+        sp_kernel_val: "微内核（MM、调度器、USB、网络和磁盘在内核；其余在用户空间）",
+        sp_boot: "引导固件",
+        sp_boot_val: "BIOS 与 UEFI",
+        sp_langs: "编程语言",
+        sp_time: "时间线",
+        sp_time_val: "2017 研究 • 2026 KosixOS 白纸启动",
+        sp_lic: "许可证",
+        team_title: "关于我们",
+        team_sub: "KosixOS 背后的成员、背景、职责与理念。",
+        m1_role: "底层系统程序员 • 硬件与系统架构",
+        m1_p1: "2017 年开始研究时首次接触编写自己的操作系统并持续投入至今。<em>可分离三分法</em>理念的提出者——该理念目前处于停滞状态，Trangorge 曾基于它构建，最初源于私人项目 Sinus OS，在 Cosinus OS 中得到更充分展示，并在 Trangorge OS 中正式命名。",
+        m1_p2: "热爱硬件与动手折腾，会搭建各类电路以及在流片前用于测试的 Verilog 硬件项目。重视不走捷径的独立工作、深入且先进的系统与代码实现架构，并在临时副项目中验证想法与筛选方案。日常使用 Arch Linux 和 Linux From Scratch，重视代码开放性。",
+        m1_side_lbl: "方向与环境",
+        m1_side_val: "底层系统、电路与 Verilog、Arch Linux、LFS、GPLv3",
+        m2_role: "联合开发者 • 想法、人体工学与维护",
+        m2_p1: "第二位创作者，负责操作系统及其他项目的创意与人体工学，主要承担维护职责。",
+        m2_p2: "始终关注并投入项目发展，具有完美主义特质。",
+        m2_side_lbl: "职责与特点",
+        m2_side_val: "创意、人体工学、维护与完美主义",
+        m3_role: "创意发起人 • 复古与经典技术",
+        m3_p1: "创意发起人，对复古硬件以及过去更有趣的技术世界充满情怀。",
+        m3_side_lbl: "侧重",
+        m3_side_val: "复古硬件与经典技术世界",
+        footer_right: "纯 HTML、CSS 与 JS • 无生成式 AI"
+      },
+      ja: {
+        nav_about: "概要",
+        nav_arch: "アーキテクチャ",
+        nav_roadmap: "ロードマップ",
+        nav_team: "チーム",
+        nav_repo: "GitHub",
+        hero_meta: "2017年 研究開始 • 2026年 白紙からKosixOS開始 • ライセンス：GPLv3",
+        hero_lead: "KosixOSはLinux、BSD、既存の互換レイヤーを使わずゼロから作る独立した多言語マイクロカーネルOSです。OS研究は2017年に始まり、完全なOSを白紙から始めるKosixOSのスタートは2026年で、x86_64、ARM64、RISC-VおよびBIOSとUEFIに対応します。",
+        hero_sub: "仕事やプログラミング、一般利用の快適さ、セキュリティ、プライバシー、ブロートウェアからハードウェアを解放する軽量技術を重視し、Rust、C、C++、Zig、Assemblyで記述。",
+        btn_roadmap: "最初の目標：x86実機",
+        btn_arch: "アーキテクチャ",
+        btn_team: "私たちについて",
+        btn_repo: "GitHubリポジトリ",
+        about_title: "KosixOSとは？",
+        about_p1: "KosixOSは2026年に白紙から始まる開発者・一般ユーザー向けのOSで、作業やプログラミングの快適さ、安全性、プライバシー、ブロートウェアを排した軽量技術を重視しています。",
+        about_p2: "2017年に研究が始まり、2026年に白紙から本格的なOS構築を開始します。",
+        arch_title: "アーキテクチャと性能",
+        arch_p1: "公式には<strong>Rust、C、C++、Zig、Assembly</strong>で書く<strong>マイクロカーネル</strong>です。残りはユーザースペースですが、性能が重要なメモリ（MM）、スケジューラ、USB、ネットワーク、ディスクはIPCコストを避けるためカーネルに残します。",
+        arch_li1: "<strong>カーネル内：</strong>メモリ管理（MM）、スケジューラ、および性能が重要なUSB、ネットワーク、ディスク。",
+        arch_li2: "<strong>ユーザースペース：</strong>それ以外のすべての要素。",
+        arch_li3: "<strong>アーキテクチャと起動：</strong><code>x86_64</code>、<code>ARM64</code>、<code>RISC-V</code>、BIOSとUEFIに対応。",
+        road_title: "ロードマップと現状",
+        road_p1: "2017年に研究が始まり、2026年に白紙からKosixOSが始まります。リリースやドキュメントはまだありません。",
+        road_li1: "<strong>最初の目標：</strong>物理<code>x86</code>ハードウェア（UEFIとBIOS）上での起動。",
+        road_li2: "<strong>生成AI不使用：</strong>生成AI統合やテレメトリなしで開発。",
+        ai_title: "生成AI不使用",
+        ai_desc: "生成AI統合やテレメトリなしのシステム。",
+        specs_title: "仕様",
+        sp_arch: "アーキテクチャ",
+        sp_kernel: "カーネル",
+        sp_kernel_val: "マイクロカーネル（MM、スケジューラ、USB、ネットワーク、ディスクはカーネル、残りはユーザースペース）",
+        sp_boot: "起動",
+        sp_boot_val: "BIOS と UEFI",
+        sp_langs: "言語",
+        sp_time: "経緯",
+        sp_time_val: "2017 研究 • 2026 KosixOS白紙開始",
+        sp_lic: "ライセンス",
+        team_title: "私たちについて",
+        team_sub: "KosixOSに関わるメンバーの背景と役割。",
+        m1_role: "低レイヤーシステムプログラマ • ハードウェアとアーキテクチャ",
+        m1_p1: "2017年に研究を始めた際に独自OS開発に初めて触れ、そのまま続けました。現在は休止中の<em>分離三分法</em>の考案者で、Trangorgeの基盤となり、個人プロジェクトSinus OSに始まり、Cosinus OSでより示され、Trangorge OSで正式に命名されました。",
+        m1_p2: "ハードウェアと実験が好きで、シリコン発注前のテスト用として電気回路やVerilogプロジェクトを作ります。近道のない個人作業、深く高度なシステム・実装アーキテクチャ、一時的な試作プロジェクトでのアイデア検証と選別を重視。Arch LinuxとLinux From Scratchを使い、オープンなコードを大切にしています。",
+        m1_side_lbl: "方針と環境",
+        m1_side_val: "低レイヤーOS、回路とVerilog、Arch Linux、LFS、GPLv3",
+        m2_role: "共同制作者 • アイデア、エルゴノミクス、保守",
+        m2_p1: "二人目の制作者で、OSや他プロジェクトのアイデアとエルゴノミクスを担い、主に保守を担当。",
+        m2_p2: "プロジェクトとその発展に常に愛着を持ち、完璧主義的な性格。",
+        m2_side_lbl: "役割と特徴",
+        m2_side_val: "アイデア、エルゴノミクス、保守、完璧主義",
+        m3_role: "発案者 • レトロと昔の技術",
+        m3_p1: "発案者であり、レトロハードウェアや古くて面白い技術の世界に愛着を持つ人物。",
+        m3_side_lbl: "領域",
+        m3_side_val: "レトロハードウェアと昔の技術",
+        footer_right: "素のHTML・CSS・JS • 生成AI不使用"
+      },
+      ru: {
+        nav_about: "О системе",
+        nav_arch: "Архитектура",
+        nav_roadmap: "Роадмап",
+        nav_team: "Команда",
+        nav_repo: "GitHub",
+        hero_meta: "ИССЛЕДОВАНИЯ С 2017 • С ЧИСТОГО ЛИСТА KOSIXOS: 2026 • ЛИЦЕНЗИЯ: GPLv3",
+        hero_lead: "KosixOS — независимая многоязычная микроядерная ОС с нуля без Linux, BSD и готовых слоёв совместимости. Исследования начались в 2017 году, а старт с чистого листа полноценной ОС KosixOS приходится на 2026 год для x86_64, ARM64 и RISC-V с поддержкой BIOS и UEFI.",
+        hero_sub: "Ориентация на комфорт работы, программирования и обычных пользователей, безопасность, приватность и лёгкие технологии против bloatware — на Rust, C, C++, Zig и Assembly.",
+        btn_roadmap: "Первая цель: железо x86",
+        btn_arch: "Архитектура",
+        btn_team: "О нас",
+        btn_repo: "Репозиторий GitHub",
+        about_title: "Что такое KosixOS?",
+        about_p1: "KosixOS — проект с чистого листа в 2026 году для разработчиков и обычных пользователей: комфорт работы и программирования, безопасность, приватность и лёгкая технология, разгружающая железо от bloatware.",
+        about_p2: "В 2017 году начались исследования, а в 2026 году запускается с чистого листа полноценная операционная система.",
+        arch_title: "Архитектура и производительность",
+        arch_p1: "Официально это <strong>микроядро</strong> на <strong>Rust, C, C++, Zig и Assembly</strong>. Остальное в userspace, но критичные по производительности вещи — память (MM), планировщик, USB, сеть и диски — в ядре, чтобы не терять на IPC.",
+        arch_li1: "<strong>В ядре:</strong> примитивы вроде памяти (MM) и планировщика, а также USB, сеть и диски, где важна производительность.",
+        arch_li2: "<strong>В userspace:</strong> всё остальное.",
+        arch_li3: "<strong>Архитектуры и загрузка:</strong> <code>x86_64</code>, <code>ARM64</code> и <code>RISC-V</code> с BIOS и UEFI.",
+        road_title: "Роадмап и статус",
+        road_p1: "В 2017 году начались исследования, в 2026 году — старт с чистого листа KosixOS. Релизов и документации пока нет.",
+        road_li1: "<strong>Первым делом:</strong> запуск системы на <code>x86</code> (UEFI и BIOS) на физическом железе.",
+        road_li2: "<strong>Без генеративного ИИ:</strong> без интеграции генеративного ИИ в ОС и без телеметрии.",
+        ai_title: "Без генеративного ИИ",
+        ai_desc: "Без генеративного ИИ в системе и без телеметрии.",
+        specs_title: "Спецификация",
+        sp_arch: "Архитектуры",
+        sp_kernel: "Ядро",
+        sp_kernel_val: "Микроядро (MM, планировщик, USB, сеть и диски в ядре; остальное в userspace)",
+        sp_boot: "Загрузка",
+        sp_boot_val: "BIOS и UEFI",
+        sp_langs: "Языки",
+        sp_time: "Хронология",
+        sp_time_val: "Исследования 2017 • Чистый лист KosixOS 2026",
+        sp_lic: "Лицензия",
+        team_title: "О нас",
+        team_sub: "Команда KosixOS — опыт, роли и подход.",
+        m1_role: "Низкоуровневый программист • Железо и архитектура",
+        m1_p1: "Впервые столкнулся с написанием своих ОС в 2017 году, когда начал исследования и увлёкся настолько, что развивал дальше. Автор концепции <em>раздельного трипартизма</em> — сейчас неактивной, на которой строил Trangorge, с истоками в частном Sinus OS, подробнее показанной в Cosinus OS и официально названной в Trangorge OS.",
+        m1_p2: "Любит железо и эксперименты с ним — собирает электрические схемы и проекты на Verilog для проверки до кремния. Ценит индивидуальную работу без срезания углов, глубокую и продвинутую системную и реализационную архитектуру и проверку идей в побочных проектах для отсева. Работает на Arch Linux и Linux From Scratch и ценит открытость кода.",
+        m1_side_lbl: "Подход и среда",
+        m1_side_val: "Низкий уровень, схемы и Verilog, Arch Linux, LFS, GPLv3",
+        m2_role: "Соавтор • Идеи, эргономика и сопровождение",
+        m2_p1: "Второй создатель отвечает за идеи и эргономику в ОС и других проектах, в основном выполняя функции сопровождения.",
+        m2_p2: "Всегда привязан к проекту и его развитию, отличается перфекционизмом.",
+        m2_side_lbl: "Роль и черта",
+        m2_side_val: "Идеи, эргономика, сопровождение и перфекционизм",
+        m3_role: "Автор идеи • Ретро и старые технологии",
+        m3_p1: "Автор идеи и человек, привязанный к ретро-железу и старому, более интересному миру технологий.",
+        m3_side_lbl: "Направление",
+        m3_side_val: "Ретро-железо и старый мир технологий",
+        footer_right: "Чистый HTML, CSS и JS • Без генеративного ИИ"
+      },
+      uk: {
+        nav_about: "Про систему",
+        nav_arch: "Архітектура",
+        nav_roadmap: "Роадмап",
+        nav_team: "Команда",
+        nav_repo: "GitHub",
+        hero_meta: "ДОСЛІДЖЕННЯ З 2017 • З ЧИСТОГО АРКУША KOSIXOS: 2026 • ЛІЦЕНЗІЯ: GPLv3",
+        hero_lead: "KosixOS — незалежна багатомовна мікроядерна ОС з нуля без Linux, BSD та готових шарів сумісності. Дослідження почалися у 2017 році, а старт з чистого аркуша повноцінної ОС KosixOS припадає на 2026 рік для x86_64, ARM64 та RISC-V з підтримкою BIOS і UEFI.",
+        hero_sub: "Орієнтація на комфорт роботи, програмування та звичайних користувачів, безпеку, приватність і легкі технології проти bloatware — на Rust, C, C++, Zig та Assembly.",
+        btn_roadmap: "Перша мета: залізо x86",
+        btn_arch: "Архітектура",
+        btn_team: "Про нас",
+        btn_repo: "Репозиторій GitHub",
+        about_title: "Що таке KosixOS?",
+        about_p1: "KosixOS — проєкт з чистого аркуша у 2026 році для розробників і звичайних користувачів: комфорт роботи й програмування, безпека, приватність та легка технологія, що розвантажує залізо від bloatware.",
+        about_p2: "У 2017 році почалися дослідження, а у 2026 році запускається з чистого аркуша повноцінна операційна система.",
+        arch_title: "Архітектура та продуктивність",
+        arch_p1: "Офіційно це <strong>мікроядро</strong> на <strong>Rust, C, C++, Zig та Assembly</strong>. Решта в userspace, але критичні за продуктивністю речі — пам'ять (MM), планувальник, USB, мережа та диски — в ядрі, щоб не втрачати на IPC.",
+        arch_li1: "<strong>У ядрі:</strong> примітиви на кшталт пам'яті (MM) і планувальника, а також USB, мережа та диски, де важлива продуктивність.",
+        arch_li2: "<strong>У userspace:</strong> усе інше.",
+        arch_li3: "<strong>Архітектури та завантаження:</strong> <code>x86_64</code>, <code>ARM64</code> та <code>RISC-V</code> з BIOS і UEFI.",
+        road_title: "Роадмап і статус",
+        road_p1: "У 2017 році почалися дослідження, у 2026 році — старт з чистого аркуша KosixOS. Релізів і документації поки немає.",
+        road_li1: "<strong>Першим ділом:</strong> запуск системи на <code>x86</code> (UEFI і BIOS) на фізичному залізі.",
+        road_li2: "<strong>Без генеративного ШІ:</strong> без інтеграції генеративного ШІ в ОС і без телеметрії.",
+        ai_title: "Без генеративного ШІ",
+        ai_desc: "Без генеративного ШІ в системі та без телеметрії.",
+        specs_title: "Специфікація",
+        sp_arch: "Архітектури",
+        sp_kernel: "Ядро",
+        sp_kernel_val: "Мікроядро (MM, планувальник, USB, мережа та диски в ядрі; решта в userspace)",
+        sp_boot: "Завантаження",
+        sp_boot_val: "BIOS і UEFI",
+        sp_langs: "Мови",
+        sp_time: "Хронологія",
+        sp_time_val: "Дослідження 2017 • Чистий аркуш KosixOS 2026",
+        sp_lic: "Ліцензія",
+        team_title: "Про нас",
+        team_sub: "Команда KosixOS — досвід, ролі та підхід.",
+        m1_role: "Низькорівневий програміст • Залізо та архітектура",
+        m1_p1: "Вперше зіткнувся з написанням власних ОС у 2017 році, коли почав дослідження і втягнувся настільки, що розвивав далі. Автор концепції <em>роздільного трипартизму</em> — зараз неактивної, на якій будував Trangorge, з витоками у приватному Sinus OS, детальніше представленої у Cosinus OS та офіційно названої у Trangorge OS.",
+        m1_p2: "Любить залізо й експерименти з ним — будує електричні схеми та проєкти на Verilog для тестування до кремнію. Цінує індивідуальну роботу без зрізання кутів, глибоку та просунуту системну й реалізаційну архітектуру та перевірку ідей у побічних проєктах для відсіву. Працює на Arch Linux та Linux From Scratch і цінує відкритість коду.",
+        m1_side_lbl: "Підхід і середовище",
+        m1_side_val: "Низький рівень, схеми та Verilog, Arch Linux, LFS, GPLv3",
+        m2_role: "Співавтор • Ідеї, ергономіка та супровід",
+        m2_p1: "Другий творець відповідає за ідеї та ергономіку в ОС та інших проєктах, переважно виконуючи функції супроводу.",
+        m2_p2: "Завжди прив'язаний до проєкту та його розвитку, вирізняється перфекціонізмом.",
+        m2_side_lbl: "Роль і риса",
+        m2_side_val: "Ідеї, ергономіка, супровід і перфекціонізм",
+        m3_role: "Автор ідеї • Ретро та старі технології",
+        m3_p1: "Автор ідеї та людина, прив'язана до ретро-заліза й старого, цікавішого світу технологій.",
+        m3_side_lbl: "Напрям",
+        m3_side_val: "Ретро-железо та старий світ технологій",
+        footer_right: "Чистий HTML, CSS і JS • Без генеративного ШІ"
+      }
+    };
+
+    const switcher = document.getElementById("langSwitcher");
+
+    function setLanguage(lang) {
+      const dict = i18n[lang] || i18n.en;
+      document.documentElement.lang = lang;
+      switcher.value = lang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) {
+          el.innerHTML = dict[key];
+        }
+      });
+    }
+
+    function detectLang() {
+      const saved = localStorage.getItem("kosixos_lang");
+      if (saved && i18n[saved]) return saved;
+
+      const list = navigator.languages || [navigator.language || "en"];
+      for (const item of list) {
+        const code = item.toLowerCase().split("-")[0];
+        if (i18n[code]) return code;
+      }
+      return "en";
+    }
+
+    switcher.addEventListener("change", (e) => {
+      const val = e.target.value;
+      localStorage.setItem("kosixos_lang", val);
+      setLanguage(val);
+    });
+
+    setLanguage(detectLang());
+  </script>
 </body>
 </html>
