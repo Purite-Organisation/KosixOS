@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KosixOS — Operating system</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #59636e;
+      --primary: #0969da;
+      --primary-hover: #0550ae;
+      --header-bg: #161b22;
+      --header-text: #f0f6fc;
+      --code-bg: #eff2f5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Górny pasek w stylu Redox / GitHub */
+    .topbar {
+      background-color: var(--header-bg);
+      color: var(--header-text);
+      border-bottom: 1px solid #30363d;
+    }
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.3px;
+    }
+    .logo span { color: #58a6ff; font-weight: 400; }
+    .nav-links { display: flex; gap: 1.5rem; font-size: 0.95rem; }
+    .nav-links a { color: #c9d1d9; }
+    .nav-links a:hover { color: #ffffff; text-decoration: none; }
+
+    /* Sekcja powitalna (Hero) */
+    .hero {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem 1.5rem;
+    }
+    .hero-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+    .hero h1 {
+      font-size: 2.1rem;
+      line-height: 1.2;
+      margin-bottom: 0.9rem;
+      color: #0d1117;
+    }
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+    .btn-group { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .btn {
+      display: inline-block;
+      padding: 0.55rem 1.1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .btn:hover { background: #f3f4f6; text-decoration: none; }
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    /* Miejsce na zrzut ekranu systemu */
+    .screenshot-frame {
+      background: #1c2128;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .window-bar {
+      background: #2d333b;
+      padding: 0.4rem 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: monospace;
+      font-size: 0.75rem;
+      color: #adbac7;
+      border-bottom: 1px solid #444c56;
+    }
+    .window-dots { display: flex; gap: 5px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #545d68; }
+    .screenshot-body {
+      padding: 1rem;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.8rem;
+      color: #adbac7;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .screenshot-body .ok { color: #57ab5a; }
+    .screenshot-body .info { color: #539bf5; }
+    .screenshot-note {
+      font-family: sans-serif;
+      font-size: 0.75rem;
+      color: #768390;
+      text-align: right;
+      border-top: 1px dashed #373e47;
+      padding-top: 0.5rem;
+    }
+
+    /* Główny układ dwukolumnowy (jak Minix / Redox) */
+    .container {
+      max-width: 1080px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2rem;
+    }
+
+    .box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .box h2 {
+      font-size: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin-bottom: 1rem;
+      color: #0d1117;
+    }
+    .box h3 {
+      font-size: 1rem;
+      margin: 1.1rem 0 0.35rem;
+      color: #0d1117;
+    }
+    .box p { margin-bottom: 0.85rem; }
+    .box ul { padding-left: 1.25rem; margin-bottom: 0.85rem; }
+    .box li { margin-bottom: 0.4rem; }
+
+    code {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      background: var(--code-bg);
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.85em;
+    }
+
+    /* Pasek boczny (Sidebar) */
+    .sidebar .box { padding: 1.25rem; }
+    .sidebar h2 { font-size: 1.05rem; }
+    .meta-list { list-style: none; padding: 0; font-size: 0.9rem; }
+    .meta-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.45rem 0;
+      border-bottom: 1px solid #eaeef2;
+    }
+    .meta-list li:last-child { border-bottom: none; }
+    .meta-label { color: var(--muted); }
+    .meta-val { font-weight: 600; }
+
+    .news-item { margin-bottom: 0.9rem; padding-bottom: 0.9rem; border-bottom: 1px solid #eaeef2; }
+    .news-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .news-date { font-size: 0.78rem; color: var(--muted); display: block; }
+    .news-title { font-weight: 600; font-size: 0.92rem; }
+
+    /* Stopka */
+    footer {
+      max-width: 1080px;
+      margin: 2rem auto 3rem;
+      padding: 1.5rem 1.5rem 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 780px) {
+      .hero-inner, .container { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Nawigacja -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="logo">KosixOS <span>// project</span></div>
+      <nav class="nav-links">
+        <a href="#o-systemie">O systemie</a>
+        <a href="#architektura">Architektura</a>
+        <a href="#pobieranie">Pobieranie</a>
+        <a href="#dokumentacja">Dokumentacja</a>
+        <a href="https://github.com">Kod źródłowy</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero z miejscem na zrzut ekranu -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <h1>KosixOS</h1>
+        <p>
+          KosixOS is the culmination of years of experimentation, prototypes, and architectural iterations. The project's roots date back to 2017, when it started under the name LightOS as a private research initiative by Ctrl-F-0rg3. Today, we are starting from a clean slate to build a modern, cross-platform operating system engineered for both developers and everyday users—focusing on maximum comfort for daily work, programming, and system control.
+
+Written in Rust, C, Zig, C++, and Assembly, KosixOS embraces lightweight engineering to free modern hardware from unnecessary bloatware while prioritizing security and user privacy.
+
+Pragmatic Microkernel Architecture:
+
+While KosixOS is fundamentally designed around a microkernel architecture with strong userspace isolation, it deliberately incorporates select critical drivers directly into kernel space. Although this breaks strict microkernel dogma, it is an intentional engineering trade-off made to eliminate Inter-Process Communication (IPC) bottlenecks and deliver bare-metal performance where latency matters most.
+        </p>
+        <div class="btn-group">
+          <a href="#pobieranie" class="btn btn-primary"> ISO (x86_64)</a>
+          <a href="#dokumentacja" class="btn">Doc</a>
+          <a href="https://github.com/CTRL-F-0rg3/KosixOS" class="btn">Repo</a>
+        </div>
+      </div>
+
+      <!-- Ramka pod docelowy zrzut ekranu (możesz tu wstawić <img>) -->
+      <div class="screenshot-frame">
+        <div class="window-bar">
+          <span>KosixOS — QEMU (x86_64)</span>
+          <div class="window-dots">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          </div>
+        </div>
+        <div class="screenshot-body">
+          <div>
+            <div><span class="info">kosix@baremetal</span>:~$ uname -a</div>
+            <div>KosixOS 0.0.-dev x86_64, risc-v64, arm64 Microkernel</div>
+            <br>
+            <div><span class="ok">[OK]</span> PMM / VMM initialized (2048 MB)</div>
+            <div><span class="ok">[OK]</span> IPC capability router active</div>
+            <div><span class="ok">[OK]</span> Userspace drivers: vfsd, pcid, fbcon</div>
+          </div>
+          <div class="screenshot-note">
+            Miejsce na docelowy zrzut ekranu z pulpitu / terminala KosixOS
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Treść główna + Sidebar -->
+  <main class="container">
+    
+    <!-- Lewa kolumna -->
+    <div>
+      <article class="box" id="o-systemie">
+        <h2>about KosixOS?</h2>
+        <p>
+  <strong>KosixOS</strong> is an operating system built entirely from scratch—without relying on the Linux kernel, 
+  BSD, or pre-existing compatibility layers. Inspired by the architectural principles of <strong>Minix 3</strong> 
+  and <strong>Redox OS</strong>, the core philosophy of the project is to isolate system components such as filesystems, 
+  network stacks, and non-critical device drivers outside the kernel space, while pragmatically keeping latency-critical 
+  core drivers inside the kernel to eliminate IPC overhead.
+</p>
+<ul>
+  <li>
+    <strong>Pragmatic Microkernel (Ring 0):</strong> manages physical and virtual memory (PMM/VMM), 
+    preemptive SMP thread scheduling, hardware interrupts, and capability-based Inter-Process Communication (IPC), 
+    while integrating essential core drivers directly in kernel space for maximum throughput.
+  </li>
+  <li>
+    <strong>Isolated Userspace Servers:</strong> filesystems, networking, and peripheral drivers run as unprivileged 
+    userspace processes—meaning a driver crash will never bring down the entire system and can be safely restarted on the fly.
+  </li>
+  <li>
+    <strong>Custom System Stack:</strong> features a bespoke multi-stage bootloader with both Legacy BIOS and UEFI support, 
+    a native filesystem designed for reliability, and a lightweight custom window compositor built for low latency and zero bloat.
+  </li>
+  <li>
+    <strong>Multi-Architecture & Multi-Language Design:</strong> engineered natively across <code>x86_64</code>, 
+    <code>ARM64</code>, and <code>RISC-V</code> using Rust, C, Zig, C++, and Assembly—selecting the right language 
+    for each layer of the hardware-software boundary.
+  </li>
+</ul>
+      </article>
+
+      <article class="box" id="architecture">
+        <h2>Technical Design &amp; Architecture</h2>
+        <p>
+          <strong>KosixOS</strong> is structured into modular components written in Rust, C, Zig, C++,
+          and Assembly, allowing each layer of the system to use the language best suited to its
+          execution model and hardware constraints.
+        </p>
+        <ul>
+          <li>
+            <strong>Multi-Architecture Targets:</strong> designed for <code>x86_64</code>,
+            <code>ARM64</code>, and <code>RISC-V</code> with support for both Legacy BIOS and UEFI
+            boot paths.
+          </li>
+          <li>
+            <strong>Pragmatic Microkernel Balance:</strong> isolates non-critical services and drivers in
+            userspace while keeping selected latency-critical core drivers in kernel space to reduce
+            IPC overhead.
+          </li>
+          <li>
+            <strong>Comfort, Security &amp; Privacy:</strong> built from a clean slate—evolving from
+            experimental prototypes started in 2017 under the name <em>LightOS</em> by
+            <strong>Ctrl-F-0rg3</strong>—to avoid bloatware and provide a responsive environment for
+            developers and everyday users alike.
+          </li>
+        </ul>
+      </article>
+
+      <article class="box" id="downloads">
+        <h2>Downloads &amp; Builds</h2>
+        <p>
+          <strong>KosixOS</strong> is in active development from a clean slate, so official bootable
+          images and release artifacts are not published yet.
+        </p>
+        <ul>
+          <li><strong>Status:</strong> Early development / architecture &amp; subsystem bring-up</li>
+          <li><strong>Target Platforms:</strong> <code>x86_64</code>, <code>ARM64</code>, and <code>RISC-V</code> (BIOS &amp; UEFI)</li>
+          <li><strong>Source &amp; Updates:</strong> Follow the repository and project notes as milestones stabilize</li>
+        </ul>
+      </article>
+    </div>
+    </div>
+
+    <!-- Prawa kolumna (Sidebar) -->
+    <aside class="sidebar">
+      <div class="box">
+        <h2>About project information</h2>
+        <ul class="meta-list">
+          <li><span class="meta-label">Architekture</span><span class="meta-val">x86_64, riscv64, arm64</span></li>
+          <li><span class="meta-label">kernel</span><span class="meta-val">Microkernel</span></li>
+          <li><span class="meta-label">Bootloader</span><span class="meta-val">UEFI / Legacy BIOS / open sbi</span></li>
+          <li><span class="meta-label">lang</span><span class="meta-val">Rust, C,  Zig, ASM</span></li>
+          <li><span class="meta-label">Licence</span><span class="meta-val">gplv3</span></li>
+        </ul>
+      </div>
+
+     
+    </aside>
+
+  </main>
+
+  <footer>
+    <span>© 2026 KosixOS Project.</span>
+    <span></span>
+  </footer>
+
+</body>
+</html>
