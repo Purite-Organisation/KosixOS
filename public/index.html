@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KosixOS — Operating System</title>
+  <meta name="description" content="KosixOS — an independent, human-written microkernel operating system built from scratch.">
+  <link rel="icon" type="image/svg+xml" href="/kosix-logo-glass.svg">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body data-page="home">
+
+  <header class="navbar" id="siteHeader">
+    <div class="nav-wrap"><a class="brand" href="/">KosixOS</a></div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-wrap">
+      <div class="hero-meta" data-i18n="hero_meta">RESEARCH STARTED: 2017 &bull; CLEAN-SLATE KOSIXOS: 2026 &bull; LICENSE: GPLv3</div>
+      <h1>KosixOS</h1>
+      <p class="hero-lead" data-i18n="hero_lead">
+        KosixOS is an independent, multi-language microkernel operating system built from scratch—booting on physical hardware, expanding features and missing drivers, and welcoming everyone to contribute to an open microkernel system.
+      </p>
+      <p class="hero-sub" data-i18n="hero_sub">
+        Focused on ergonomics, interesting visual form rather than flat interfaces, compatibility layers supporting tools like <code>nvim</code> and <code>vim</code> directly, and <strong>Rust</strong> as the officially supported programming language inside the system.
+      </p>
+      <div class="btn-row">
+        <a href="https://github.com/CTRL-F-0rg3/KosixOS/releases" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="btn_release">Releases &amp; Demo</a>
+        <a href="/blog" class="btn" data-i18n="btn_blog">Dev Blog</a>
+        <a href="/docs" class="btn" data-i18n="btn_docs">Documentation</a>
+        <a href="https://github.com/CTRL-F-0rg3/KosixOS" target="_blank" rel="noopener" class="btn" data-i18n="btn_repo">GitHub Repository</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="content-grid">
+    <div>
+      <article class="doc-box" id="about">
+        <h2 data-i18n="about_title">What is KosixOS?</h2>
+        <p data-i18n="about_p1">
+          KosixOS is an open microkernel operating system engineered for comfort, ergonomics, and lightweight performance without bloatware. Everyone is invited to contribute to this open microkernel system.
+        </p>
+        <p data-i18n="about_p2">
+          In style and ergonomics, KosixOS takes the view that modernity does not lie in a flat interface, but in an interesting, purposeful form and strong ergonomics. <strong>Rust</strong> is the officially supported programming language inside the system, alongside compatibility layers that allow running editors such as <code>nvim</code> and <code>vim</code> directly on it.
+        </p>
+      </article>
+
+      <article class="doc-box" id="architecture">
+        <h2 data-i18n="arch_title">Architecture, Rust &amp; Compatibility</h2>
+        <p data-i18n="arch_p1">
+          KosixOS is an open <strong>microkernel</strong> system with <strong>Rust</strong> as the officially supported programming language inside the system, supported by C, C++, Zig, and Assembly where needed. Performance-critical primitives remain fast while compatibility layers enable tools like <code>nvim</code> and <code>vim</code> directly.
+        </p>
+        <ul>
+          <li data-i18n="arch_li1"><strong>Official In-System Language:</strong> <strong>Rust</strong> is the officially supported programming language inside the system.</li>
+          <li data-i18n="arch_li2"><strong>Compatibility &amp; Ergonomics:</strong> Compatibility layers let you use tools such as <code>nvim</code> and <code>vim</code> directly on the system, with a strong focus on ergonomics and expressive, non-flat UI form.</li>
+          <li data-i18n="arch_li3"><strong>Architectures &amp; Firmware:</strong> Targets <code>x86_64</code>, <code>ARM64</code>, and <code>RISC-V</code> with BIOS and UEFI support.</li>
+        </ul>
+      </article>
+
+      <article class="doc-box" id="roadmap">
+        <h2 data-i18n="road_title">Roadmap &amp; Current Status</h2>
+        <p data-i18n="road_p1">
+          KosixOS already boots on physical hardware. The focus now shifts to completing and expanding capabilities, adding missing drivers, publishing demo builds, and welcoming contributors to the open microkernel project.
+        </p>
+        <ul>
+          <li data-i18n="road_li1"><strong>Physical Hardware &amp; Expansion:</strong> Boots on physical hardware; current goals focus on completing and expanding the system and filling in missing drivers.</li>
+          <li data-i18n="road_li2"><strong>Demo &amp; Releases:</strong> A demo is coming—check <a href="https://github.com/CTRL-F-0rg3/KosixOS/releases" target="_blank" rel="noopener">GitHub Releases</a> and the <a href="https://github.com/CTRL-F-0rg3/KosixOS" target="_blank" rel="noopener">original repository</a> to download builds as they arrive.</li>
+          <li data-i18n="road_li3"><strong>Anti-AI Again — Human-Written Code Only:</strong> KosixOS is once again an anti-AI project. No generative or AI-written code is accepted into the operating system; every line of the system is written and reviewed by people. This policy covers the KosixOS source code.</li>
+          <li data-i18n="road_li4"><strong>Open Contributions:</strong> Everyone is invited to contribute to this open microkernel operating system—with their own, hand-written code.</li>
+        </ul>
+      </article>
+
+      <article class="doc-box" id="media">
+        <h2 data-i18n="media_title">Media &amp; Demo</h2>
+        <p data-i18n="media_p1">
+          Screenshots and photos of KosixOS running on real hardware.
+        </p>
+        <div class="showcase-grid" id="showcase">
+          <figure class="shot-card">
+            <div class="shot-frame">
+              <img src="/kosixos-boot-hardware.png" alt="KosixOS booting on physical hardware" data-i18n-alt="shot1_alt">
+              <div class="shot-placeholder" hidden><span data-i18n="awaiting_file">Awaiting image file:</span> <code>kosixos-boot-hardware.png</code></div>
+            </div>
+            <figcaption class="shot-caption">
+              <strong data-i18n="shot1_title">Physical Hardware Boot</strong>
+              <span data-i18n="shot1_desc">Booting on real hardware</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <div class="shot-frame">
+              <img src="/kosixos-nvim-vim.png" alt="Running nvim and vim directly in KosixOS" data-i18n-alt="shot2_alt">
+              <div class="shot-placeholder" hidden><span data-i18n="awaiting_file">Awaiting image file:</span> <code>kosixos-nvim-vim.png</code></div>
+            </div>
+            <figcaption class="shot-caption">
+              <strong data-i18n="shot2_title">nvim &amp; vim Compatibility</strong>
+              <span data-i18n="shot2_desc">Direct editor usage</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <div class="shot-frame">
+              <img src="/kosixos-ui-form.png" alt="KosixOS ergonomic interface and form" data-i18n-alt="shot3_alt">
+              <div class="shot-placeholder" hidden><span data-i18n="awaiting_file">Awaiting image file:</span> <code>kosixos-ui-form.png</code></div>
+            </div>
+            <figcaption class="shot-caption">
+              <strong data-i18n="shot3_title">Form &amp; Ergonomics</strong>
+              <span data-i18n="shot3_desc">Interesting form over flat UI</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <div class="shot-frame">
+              <img src="/kosixos-demo-preview.png" alt="KosixOS demo build preview" data-i18n-alt="shot4_alt">
+              <div class="shot-placeholder" hidden><span data-i18n="awaiting_file">Awaiting image file:</span> <code>kosixos-demo-preview.png</code></div>
+            </div>
+            <figcaption class="shot-caption">
+              <strong data-i18n="shot4_title">Demo Preview</strong>
+              <span data-i18n="shot4_desc">Upcoming demo &amp; releases</span>
+            </figcaption>
+          </figure>
+        </div>
+      </article>
+    </div>
+
+    <aside class="sidebar">
+      <div class="review-card no-ai">
+        <div class="review-badge">NO<br>AI</div>
+        <div>
+          <strong data-i18n="ai_title">Human-Written Code Only</strong>
+          <span data-i18n="ai_desc">KosixOS is anti-AI again: no AI-generated code is accepted into the operating system.</span>
+        </div>
+      </div>
+
+      <div class="doc-box" id="latestBox" hidden>
+        <h2 data-i18n="latest_title">Latest from the Blog</h2>
+        <ul class="mini-list" id="latestList"></ul>
+      </div>
+
+      <div class="doc-box" id="communityBox" hidden>
+        <h2 data-i18n="community">Community</h2>
+        <div class="link-list" id="communityList"></div>
+      </div>
+
+      <div class="doc-box">
+        <h2 data-i18n="specs_title">Specifications</h2>
+        <table class="spec-table">
+          <tr>
+            <td data-i18n="sp_arch">Architectures</td>
+            <td>x86_64, ARM64, RISC-V</td>
+          </tr>
+          <tr>
+            <td data-i18n="sp_kernel">Kernel</td>
+            <td data-i18n="sp_kernel_val">Open microkernel + compatibility layers (nvim, vim)</td>
+          </tr>
+          <tr>
+            <td data-i18n="sp_official_lang">Official Language</td>
+            <td data-i18n="sp_official_lang_val">Rust (supported inside the system)</td>
+          </tr>
+          <tr>
+            <td data-i18n="sp_boot">Firmware</td>
+            <td data-i18n="sp_boot_val">BIOS &amp; UEFI (physical hardware boot)</td>
+          </tr>
+          <tr>
+            <td data-i18n="sp_langs">System Languages</td>
+            <td>Rust, C, C++, Zig, Assembly</td>
+          </tr>
+          <tr>
+            <td data-i18n="sp_code">Code Policy</td>
+            <td data-i18n="sp_code_val">Human-written only — no AI code</td>
+          </tr>
+          <tr>
+            <td data-i18n="sp_demo">Releases &amp; Demo</td>
+            <td><a href="https://github.com/CTRL-F-0rg3/KosixOS/releases" target="_blank" rel="noopener" data-i18n="sp_demo_link">Releases / Demo</a></td>
+          </tr>
+          <tr>
+            <td data-i18n="sp_lic">License</td>
+            <td>GPLv3</td>
+          </tr>
+        </table>
+      </div>
+    </aside>
+  </main>
+
+  <section class="team-band" id="team">
+    <div class="team-wrap">
+      <div class="team-header">
+        <h2 data-i18n="team_title">About Us</h2>
+        <p data-i18n="team_sub">The people behind KosixOS—their background, roles, and approach.</p>
+      </div>
+
+      <div class="team-row">
+        <div class="team-main">
+          <span class="team-role" data-i18n="m1_role">Low-Level Systems Programmer &bull; Hardware &amp; OS Architecture</span>
+          <h3>Kacper Kosiński (CTRL-F-0rg3)</h3>
+          <p data-i18n="m1_p1">
+            First encountered writing his own operating systems in 2017 when starting OS research, and got drawn in deeply enough to keep developing it ever since. Creator of the <em>separable tripartition</em> concept—an idea currently inactive on which he built <em>TrangorgeOS</em>, with roots in the private <em>SinusOS</em>, presented more broadly in <em>CosinusOS</em>, and officially named in <em>TrangorgeOS</em>.
+          </p>
+          <p data-i18n="m1_p2">
+            A hardware-focused programmer who loves sitting down and experimenting with hardware—building electrical circuits as well as Verilog hardware projects to test before silicon tape-out. Values deep system and implementation architecture and testing ideas in temporary side projects. Works on Arch Linux and Linux From Scratch (LFS) and values open code.
+          </p>
+        </div>
+        <div class="team-side">
+          <span class="team-side-label" data-i18n="m1_side_lbl">Focus &amp; Daily Stack</span>
+          <span class="team-side-value" data-i18n="m1_side_val">Low-level OS, circuits &amp; Verilog, Arch Linux, LFS, GPLv3</span>
+        </div>
+      </div>
+
+      <div class="team-row alt">
+        <div class="team-main">
+          <span class="team-role" data-i18n="m2_role">Co-Creator &bull; Ideas, Ergonomics &amp; Maintenance</span>
+          <h3>Bunkerforge</h3>
+          <p data-i18n="m2_p1">
+            Second co-creator responsible for ideas and ergonomics in the operating system and other projects, mainly fulfilling maintenance duties.
+          </p>
+          <p data-i18n="m2_p2">
+            Always attached to the project and its development, characterized by perfectionism.
+          </p>
+        </div>
+        <div class="team-side">
+          <span class="team-side-label" data-i18n="m2_side_lbl">Role &amp; Trait</span>
+          <span class="team-side-value" data-i18n="m2_side_val">Ideas, ergonomics, maintenance &amp; perfectionism</span>
+        </div>
+      </div>
+
+      <div class="team-row">
+        <div class="team-main">
+          <span class="team-role" data-i18n="m3_role">Originator of Ideas &bull; Retro &amp; Classic Technology</span>
+          <h3>Maksenix</h3>
+          <p data-i18n="m3_p1">
+            Originator of ideas and someone attached to retro hardware and that older, more interesting world of technology.
+          </p>
+        </div>
+        <div class="team-side">
+          <span class="team-side-label" data-i18n="m3_side_lbl">Focus</span>
+          <span class="team-side-value" data-i18n="m3_side_val">Retro hardware &amp; classic computing era</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer id="siteFooter"></footer>
+
+  <script src="/assets/site.js"></script>
+  <script src="/assets/home.js"></script>
+</body>
+</html>

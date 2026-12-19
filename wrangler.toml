@@ -1,0 +1,34 @@
+name = "kosixos-site"
+main = "src/worker.js"
+compatibility_date = "2025-09-01"
+
+# Your domain (uncomment and set it, or attach the domain in the Cloudflare dashboard):
+# routes = [{ pattern = "kosixos.example", custom_domain = true }]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true          # the worker adds security headers to every response
+html_handling = "auto-trailing-slash"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kosixos"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"   # from: npx wrangler d1 create kosixos
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "kosixos-media"                 # create with: npx wrangler r2 bucket create kosixos-media
+
+[triggers]
+crons = ["17 3 * * *"]           # daily cleanup of expired sessions and rate-limit entries
+
+[vars]
+# Optional Cloudflare Turnstile (anti-spam captcha for comments). Leave empty to disable.
+TURNSTILE_SITE_KEY = ""
+
+# Secrets (never put them here — use scripts/setup-secrets.mjs or `npx wrangler secret put`):
+#   ADMIN_PASSWORD_HASH  required  PBKDF2 hash of the admin password
+#   APP_SECRET           required  random key for IP hashing and e-mail encryption
+#   ADMIN_TOTP_SECRET    optional  base32 secret for 2FA (Google Authenticator, Aegis, ...)
+#   TURNSTILE_SECRET     optional  Turnstile secret key (pair with TURNSTILE_SITE_KEY)

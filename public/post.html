@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KosixOS — Blog</title>
+  <link rel="icon" type="image/svg+xml" href="/kosix-logo-glass.svg">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body data-page="blog">
+  <header class="navbar" id="siteHeader">
+    <div class="nav-wrap"><a class="brand" href="/">KosixOS</a></div>
+  </header>
+
+  <main class="page-wrap">
+    <p class="small"><a href="/blog" data-i18n="back_blog">← Back to blog</a></p>
+    <article id="post" style="margin-top:1rem"><p class="muted" data-i18n="loading">Loading…</p></article>
+
+    <section class="doc-box" id="commentsSection" style="margin-top:2.5rem" hidden>
+      <h2 data-i18n="comments_title">Comments</h2>
+      <div class="comment-list" id="commentList"></div>
+      <form id="commentForm" class="form-grid" novalidate>
+        <div class="form-row">
+          <label class="field"><span data-i18n="f_name">Name *</span><input class="input" name="author" maxlength="60" required autocomplete="nickname"></label>
+          <label class="field"><span data-i18n="f_email">E-mail (optional, never shown)</span><input class="input" name="email" type="email" maxlength="200" autocomplete="email"></label>
+        </div>
+        <label class="hp-field" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+        <label class="field"><span data-i18n="f_comment">Comment *</span><textarea class="input" name="body" maxlength="4000" required></textarea></label>
+        <div id="turnstileBox"></div>
+        <div class="btn-row"><button class="btn btn-primary" type="submit" data-i18n="f_send">Post comment</button></div>
+        <p class="form-status" id="commentStatus" role="status"></p>
+      </form>
+      <p class="notice" id="commentsClosed" data-i18n="comments_closed" hidden>Comments are closed.</p>
+    </section>
+  </main>
+
+  <footer id="siteFooter"></footer>
+
+  <script src="/assets/site.js"></script>
+  <script src="/assets/markdown.js"></script>
+  <script src="/assets/post.js"></script>
+</body>
+</html>
